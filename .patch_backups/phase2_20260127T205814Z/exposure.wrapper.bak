@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Keep state in the real user's home even when invoked via sudo.
+REAL_USER="${SUDO_USER:-$USER}"
+REAL_HOME="$(getent passwd "$REAL_USER" | cut -d: -f6)"
+export HOME="$REAL_HOME"
+export XDG_STATE_HOME="$REAL_HOME/.local/state"
+
+# Default to backtraces (can override by exporting RUST_BACKTRACE=0 if you really want).
+export RUST_BACKTRACE="${RUST_BACKTRACE:-1}"
+
+exec /usr/local/bin/exposure-scanner "$@"
